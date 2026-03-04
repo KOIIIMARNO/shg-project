@@ -1,0 +1,47 @@
+
+services:
+  proxy-verifier:
+    build: 
+      context: .              
+      dockerfile: proxy-verifier/Dockerfile
+    ports:
+      - "8000:8000"
+    networks:
+      - shg-mgmt-net
+    depends_on:
+      - integrity-monitor
+      - audit-logger
+      - failover-controller
+
+  integrity-monitor:
+    build: ./integrity-monitor
+    ports:
+      - "8001:8001"
+    networks:
+      - shg-mgmt-net
+
+  firewall-ratelimiter:
+    build: ./firewall-ratelimiter
+    ports:
+      - "8002:8002"
+    networks:
+      - shg-mgmt-net
+
+  audit-logger:
+    build: ./audit-logger
+    ports:
+      - "8003:8003"
+    networks:
+      - shg-mgmt-net
+
+  failover-controller:
+    build: ./failover-controller
+    ports:
+      - "8004:8004"
+    networks:
+      - shg-mgmt-net
+
+networks:
+  shg-mgmt-net:
+    name: shg-mgmt-net
+    driver: bridge
